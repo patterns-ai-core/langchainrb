@@ -1,4 +1,5 @@
 require "logger"
+require "pathname"
 require "langchain/version"
 if defined?(Rails::Engine)
   require "langchain/engine"

@@ -14,7 +14,10 @@ RSpec.describe Langchain do
       Zeitwerk::Loader.eager_load_all
       print Langchain::LLM::OpenAI.name, " ", Langchain::LLM::Response::OpenAIResponse.name
     RUBY
-    output, status = Open3.capture2e(RbConfig.ruby, "-I", Langchain.root.to_s, "-e", script)
+    env = ENV.keys.grep(/\A(?:RUBYOPT\z|BUNDLE_|BUNDLER_)/).to_h { |key| [key, nil] }
+    # Keep gems installed in a custom bundle path available to RubyGems.
+    env["GEM_PATH"] = Gem.path.join(File::PATH_SEPARATOR)
+    output, status = Open3.capture2e(env, RbConfig.ruby, "-I", Langchain.root.to_s, "-e", script)
 
     expect(status).to be_success, output
     expect(output).to eq("Langchain::LLM::OpenAI Langchain::LLM::Response::OpenAIResponse")
